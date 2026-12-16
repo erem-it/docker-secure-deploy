@@ -1,0 +1,28 @@
+$ whoami
+app
+$ id
+uid=999(app) gid=999(app) groups=999(app)
+$ touch /srv/x            # root filesystem is read-only
+touch: cannot touch '/srv/x': Read-only file system
+$ touch /logs/x           # logs are mounted read-only
+touch: cannot touch '/logs/x': Read-only file system
+$ wc -c < /run/secrets/report_token   # secret is a file, not an env var
+45
+$ env | grep -i token
+(none)
+$ grep Cap /proc/1/status   # no Linux capabilities
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+$ grep NoNewPrivs /proc/1/status
+NoNewPrivs:	1
+$ command -v gcc git pip   # build tools and pip are not in the final image
+(none)
+$ docker inspect (limits)
+Memory=134217728 NanoCpus=500000000 PidsLimit=64 ReadonlyRootfs=true CapDrop=[ALL] SecurityOpt=[no-new-privileges:true]
+$ docker ps
+127.0.0.1:8000->8000/tcp  Up About a minute (healthy)
+$ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/    # without token
+401

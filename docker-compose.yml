@@ -1,0 +1,31 @@
+services:
+  ssh-report:
+    build: .
+    image: ssh-report:1.0
+    restart: unless-stopped
+    # published on localhost only: reach it through an SSH tunnel or a reverse proxy with TLS
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true                 # root filesystem is immutable
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid # the only writable place (gunicorn heartbeat files)
+    cap_drop: [ALL]                 # no Linux capabilities at all
+    security_opt:
+      - no-new-privileges:true      # setuid binaries can't escalate
+    user: "app"
+    pids_limit: 64                  # fork-bomb protection
+    mem_limit: 128m
+    cpus: 0.5
+    environment:
+      LOG_GLOB: /logs/auth.log*
+    volumes:
+      - ${LOG_DIR:-/var/log}:/logs:ro   # logs are mounted READ-ONLY
+    secrets:
+      - report_token
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+secrets:
+  report_token:
+    file: ./secrets/report_token.txt    # never committed (see .gitignore)

@@ -1,0 +1,3 @@
+flask==3.1.2
+gunicorn==23.0.0
+ssh-log-analyzer @ git+https://github.com/erem-it/ssh-log-analyzer@main
